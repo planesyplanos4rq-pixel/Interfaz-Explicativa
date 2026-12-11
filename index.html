@@ -1,108 +1,253 @@
 <html lang="es">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Interfaz Explicativa</title>
+    <title>L SIGN | Fases de Producción</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <style>
-        .caja1 {
-            /*background-color: yellow;*/
-            height: 150px;
+        :root {
+            --vinotinto: #581321;
+            --vinotinto-claro: #783344;
+            --fondo: #f4f2f1;
         }
-
-        .caja2 {
-            /*background-color: green;*/
-
+/* TODOS LOS TEXTOS EN MAYUSCULAS */
+* {
+    text-transform: uppercase !important;
+}
+        body { background: var(--fondo); }
+        .encabezado { min-height: 105px; display: flex; align-items: center; justify-content: center; }
+        .navbar { width: 100%; min-height: 75px; }
+        .navbar-brand { margin-inline: auto; font-size: 1.8rem; font-weight: 700; letter-spacing: .12em; }
+        .menu-lateral { background: transparent; display: flex; flex-direction: column; }
+        .botonera .btn {
+            background: var(--vinotinto);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.18);
+            text-align: left;
+            padding: .65rem .8rem;
+            white-space: normal;
         }
-
-        .caja3 {
-            /*background-color: red;*/
-
+        .botonera .btn:hover, .botonera .btn:focus { background: var(--vinotinto-claro); color: #fff; }
+        .botonera .btn.active { background: #a34b60; color: #fff; box-shadow: inset 4px 0 #f3c7d0; }
+        .qr-panel { background: #fff; border: 1px solid #ddd; border-radius: .5rem; padding: .8rem; }
+        .qr-placeholder {
+            aspect-ratio: 1 / 1; border: 1px dashed #aaa; border-radius: .35rem;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #777; font-size: .72rem; text-align: center; padding: .2rem;
         }
-
-        .caja4 {
-            /*background-color: orange;*/
-            height: 200px;
+        .qr-placeholder span { font-size: 1.5rem; line-height: 1.4; }
+        .contenido { min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+        /* La columna derecha toma la misma altura que el menú + el panel QR. */
+        .fase-expandida {
+            display: none;
+            background: #fff;
+            border: 2px solid var(--vinotinto);
+            border-radius: .75rem;
+            padding: 1.25rem;
+            min-height: 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,.07);
+        }
+        .fase-expandida.visible { display: flex; flex: 1 1 auto; min-height: 0; height: 100%; flex-direction: column; }
+        .fase-expandida-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #e5dddd; padding-bottom: .8rem; margin-bottom: 1rem; }
+        .fase-titulo-grupo { display: flex; align-items: center; gap: .8rem; min-width: 0; }
+        .fase-icono-expandido { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: .65rem; background: #f8ecef; color: var(--vinotinto); font-size: 1.8rem; }
+        .fase-expandida-cabecera h2 { color: var(--vinotinto); font-size: 1.35rem; margin: 0; }
+        .contenido-expandido { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+        .rejilla-fases.oculta { display: none; }
+        .contenido-pendiente { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; color: #6c6465; border: 1px dashed #d8cecf; border-radius: .6rem; background: #fcfafb; padding: 2rem; }
+        .contenido-pendiente .ilustracion { color: var(--vinotinto); font-size: clamp(3rem, 8vw, 6rem); line-height: 1; }
+        .contenido-pendiente h3 { color: var(--vinotinto); font-size: 1.2rem; margin: 0; }
+        .visor-pdf-expandido { display: block; width: 100%; height: 100%; min-height: 0; flex: 1 1 auto; border: 0; }
+        .rejilla-fases {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .65rem;
+            align-content: start;
+        }
+        .rejilla-fases > div { min-width: 0; }
+        .fase-card {
+            width: 100%; min-height: 76px; border: 1px solid #d8cecf;
+            border-radius: .5rem; background: #fff; color: #292929; padding: .55rem .7rem;
+            display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
+            gap: .55rem; text-align: left; transition: border-color .18s, background .18s, box-shadow .18s;
+        }
+        .fase-card:hover { border-color: var(--vinotinto-claro); background: #fff8fa; }
+        .fase-card.selected { border: 2px solid var(--vinotinto); background: #f8ecef; box-shadow: inset 3px 0 var(--vinotinto); }
+        .fase-card .numero { color: var(--vinotinto); font-size: .7rem; font-weight: 700; white-space: nowrap; }
+        .fase-card .icono { font-size: 1.25rem; color: var(--vinotinto); }
+        .fase-card .nombre { font-weight: 650; text-align: left; font-size: .82rem; }
+        .fase-card .estado { display: none; }
+        .fase-card.expanded-current { display: none; }
+        .btn-volver { border: 1px solid var(--vinotinto); color: var(--vinotinto); background: white; border-radius: .4rem; padding: .4rem .75rem; }
+        .btn-volver:hover { background: var(--vinotinto); color: white; }
+        footer { min-height: 75px; background: #e8e5e3; display: flex; align-items: center; justify-content: center; margin-top: 2rem; }
+        @media (max-width: 991.98px) {
+            .rejilla-fases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .fase-expandida.visible { min-height: 60vh; }
+            .visor-pdf-expandido { min-height: 50vh; }
+        }
+        @media (max-width: 767.98px) {
+            .rejilla-fases { grid-template-columns: 1fr; }
+            .fase-card { min-height: 58px; }
+            .botonera .btn { text-align: center; }
+            .visor-pdf-expandido { height: 65vh; min-height: 50vh; }
+            .fase-expandida { padding: .85rem; }
         }
     </style>
-
 </head>
-
 <body>
-    <h1 class="text-center">Fases de Producción</h1>
-    <div class="container-fluid">
+    <h1 class="text-center py-3 mb-0">Fases de Producción</h1>
+
+    <div class="container-fluid px-3 px-lg-4">
         <div class="row">
-            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 col-xxl-12 caja1">
-                <!-- As a link -->
-                <nav class="navbar bg-body-tertiary">
-                    <div class="container-fluid">
-                        <a class="navbar-brand" href="#">L SIGN</a>
-                    </div>
+            <div class="col-12">
+                <nav class="navbar bg-body-tertiary rounded mb-3">
+                    <a class="navbar-brand" href="#">L SIGN</a>
                 </nav>
             </div>
         </div>
-        <div class="row">
-            <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 col-xxl-3 caja2">
-                <!--ACA COMIENZA MI BOTONERA-->
-                <div class="btn-group-vertical sticky-top" role="group" aria-label="Vertical button group">
-                    <a href="#seccion-investigacion" class="btn text-white"
-                        style="background-color: #581321;">Investigación</a>
-                    <a href="#seccion-brief" class="btn text-white" style="background-color: #581321;">Brief</a>
-                    <button type="button" class="btn text-white" style="background-color: #581321;">Creación de Concepto
-                        e Idea</button>
-                    <button type="button" class="btn text-white" style="background-color: #581321;">Producto</button>
-                    <button type="button" class="btn text-white"
-                        style="background-color: #581321;">Bocetos/Scketch</button>
-                    <button type="button" class="btn text-white" style="background-color: #581321;">Wireframes</button>
-                    <button type="button" class="btn text-white" style="background-color: #581321;">Mockups</button>
-                    <button type="button" class="btn text-white" style="background-color: #581321;">Prototipos</button>
-                    <button type="button" class="btn text-white" style="background-color: #581321;">Manual de
-                        Marca</button>
-                    <a href="#seccion-dpersonaje" class="btn text-white" style="background-color: #581321;">Diseño de
-                        Personaje</a>
-                    <button type="button" class="btn text-white" style="background-color: #581321;">Portafolio Web
-                        Diseñador</button>
+
+        <div class="row g-3 align-items-stretch">
+            <!-- COLUMNA IZQUIERDA: MENU Y REDES -->
+            <aside class="col-12 col-md-4 menu-lateral">
+                <div class="btn-group-vertical w-100 botonera" role="group" aria-label="Navegación por fases">
+                    <button type="button" class="btn active" data-fase="1">Acerca de mí</button>
+                    <button type="button" class="btn" data-fase="2">Investigación</button>
+                    <button type="button" class="btn" data-fase="3">Brief</button>
+                    <button type="button" class="btn" data-fase="4">Creación de Concepto e Idea</button>
+                    <button type="button" class="btn" data-fase="5">Producto</button>
+                    <button type="button" class="btn" data-fase="6">Bocetos / Sketch</button>
+                    <button type="button" class="btn" data-fase="7">Wireframes</button>
+                    <button type="button" class="btn" data-fase="8">Mockups</button>
+                    <button type="button" class="btn" data-fase="9">Prototipos</button>
+                    <button type="button" class="btn" data-fase="10">Manual de Marca</button>
+                    <button type="button" class="btn" data-fase="11">Diseño de Personaje</button>
+                    <button type="button" class="btn" data-fase="12">Portafolio Web Diseñador</button>
                 </div>
-            </div>
-            <div class="col-9 col-sm-9 col-md-9 col-lg-9 col-xl-9 col-xxl-9 caja3">
-                <!--ACA VA MI INVESTIGACION-->
-                <iframe src="pdfs/cartografia.pdf" width="100%" height="600" title="Vista previa del documento PDF"
-                    id="seccion-investigacion">
-                </iframe>
-                <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <br>
-                <!--ACA VA MI BRIEF-->
-                <iframe src="pdfs/cartografia.pdf" width="100%" height="600" title="Vista previa del documento PDF"
-                    id="seccion-brief">
-                </iframe>
 
-                <!--ACA VA MI DISEÑO DE PERSONAJE-->
-                <iframe src="pdfs/personaje.pdf" width="100%" height="600" title="Vista previa del documento PDF"
-                    id="seccion-dpersonaje">
-                </iframe>
+                <div class="qr-panel mt-3">
+                    <h2 class="h6 text-center mb-3">Encuéntrame en redes</h2>
+                    <div class="row row-cols-3 g-2">
+                        <div class="col"><div class="qr-placeholder"><span>▦</span>QR Instagram</div></div>
+                        <div class="col"><div class="qr-placeholder"><span>▦</span>QR Behance</div></div>
+                        <div class="col"><div class="qr-placeholder"><span>▦</span>QR LinkedIn</div></div>
+                    </div>
+                    <p class="text-secondary small text-center mt-2 mb-0">Espacios reservados para tus códigos QR.</p>
+                </div>
+            </aside>
 
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 col-xxl-12 caja4">
-                SOY FOOTER
-            </div>
+            <!-- COLUMNA DERECHA: 12 TARJETAS EN 4 COLUMNAS Y 3 FILAS -->
+            <main class="col-12 col-md-8 contenido">
+                <section class="fase-expandida" id="faseExpandida" aria-live="polite">
+                    <div class="fase-expandida-cabecera">
+                        <div class="fase-titulo-grupo">
+                            <span class="fase-icono-expandido" id="iconoFaseExpandida" aria-hidden="true">✦</span>
+                            <h2 id="tituloFaseExpandida">Contenido de la fase</h2>
+                        </div>
+                        <button type="button" class="btn-volver" id="cerrarFase">Ver todas las fases</button>
+                    </div>
+                    <div class="contenido-expandido" id="contenidoExpandido"></div>
+                </section>
+                <div class="rejilla-fases" id="rejillaFases">
+                    <div><button class="fase-card selected" type="button" data-fase="1" data-titulo="Acerca de mí" data-tipo="texto" data-contenido="Aquí podrás agregar tu presentación personal, perfil profesional y una breve descripción de L SIGN."><span class="numero">FASE 01</span><span class="icono">✦</span><span class="nombre">Acerca de mí</span><span class="estado">Presentación</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="2" data-titulo="Investigación" data-tipo="pdf" data-archivo="pdfs/cartografia.pdf"><span class="numero">FASE 02</span><span class="icono">▤</span><span class="nombre">Investigación</span><span class="estado">Abrir documento</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="3" data-titulo="Brief" data-tipo="pdf" data-archivo="pdfs/cartografia.pdf"><span class="numero">FASE 03</span><span class="icono">▤</span><span class="nombre">Brief</span><span class="estado">Abrir documento</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="4" data-titulo="Creación de Concepto e Idea" data-tipo="texto" data-contenido="Aquí podrás incorporar el PDF, imágenes o presentación de la creación del concepto y la idea."><span class="numero">FASE 04</span><span class="icono">✎</span><span class="nombre">Creación de Concepto e Idea</span><span class="estado">Contenido pendiente</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="5" data-titulo="Producto" data-tipo="texto" data-contenido="Aquí podrás agregar la documentación y los resultados del producto."><span class="numero">FASE 05</span><span class="icono">▧</span><span class="nombre">Producto</span><span class="estado">Contenido pendiente</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="6" data-titulo="Bocetos / Sketch" data-tipo="texto" data-contenido="Aquí podrás mostrar tus bocetos y exploraciones gráficas."><span class="numero">FASE 06</span><span class="icono">✎</span><span class="nombre">Bocetos / Sketch</span><span class="estado">Contenido pendiente</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="7" data-titulo="Wireframes" data-tipo="texto" data-contenido="Aquí podrás mostrar los esquemas y estructuras de tus interfaces."><span class="numero">FASE 07</span><span class="icono">▦</span><span class="nombre">Wireframes</span><span class="estado">Contenido pendiente</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="8" data-titulo="Mockups" data-tipo="texto" data-contenido="Aquí podrás agregar las imágenes de tus mockups."><span class="numero">FASE 08</span><span class="icono">▣</span><span class="nombre">Mockups</span><span class="estado">Contenido pendiente</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="9" data-titulo="Prototipos" data-tipo="texto" data-contenido="Aquí podrás incorporar tus prototipos y sus pruebas."><span class="numero">FASE 09</span><span class="icono">◫</span><span class="nombre">Prototipos</span><span class="estado">Contenido pendiente</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="10" data-titulo="Manual de Marca" data-tipo="texto" data-contenido="Aquí podrás insertar el manual de identidad de marca."><span class="numero">FASE 10</span><span class="icono">▤</span><span class="nombre">Manual de Marca</span><span class="estado">Contenido pendiente</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="11" data-titulo="Diseño de Personaje" data-tipo="pdf" data-archivo="pdfs/personaje.pdf"><span class="numero">FASE 11</span><span class="icono">▤</span><span class="nombre">Diseño de Personaje</span><span class="estado">Abrir documento</span></button></div>
+                    <div><button class="fase-card" type="button" data-fase="12" data-titulo="Portafolio Web Diseñador" data-tipo="texto" data-contenido="Aquí podrás agregar el enlace o la presentación de tu portafolio web."><span class="numero">FASE 12</span><span class="icono">⌘</span><span class="nombre">Portafolio Web Diseñador</span><span class="estado">Contenido pendiente</span></button></div>
+                </div>
+            </main>
         </div>
     </div>
+
+    <footer><span class="text-secondary">L SIGN · Fases de Producción</span></footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
         crossorigin="anonymous"></script>
+    <script>
+        const botonesMenu = document.querySelectorAll('.botonera [data-fase]');
+        const tarjetas = document.querySelectorAll('.fase-card');
+        const panelExpandido = document.getElementById('faseExpandida');
+        const tituloExpandido = document.getElementById('tituloFaseExpandida');
+        const iconoExpandido = document.getElementById('iconoFaseExpandida');
+        const contenidoExpandido = document.getElementById('contenidoExpandido');
+        const rejillaFases = document.getElementById('rejillaFases');
+        let faseAbierta = null;
 
-</body>
+        function seleccionarFase(numero) {
+            botonesMenu.forEach(boton => {
+                const activo = boton.dataset.fase === String(numero);
+                boton.classList.toggle('active', activo);
+                if (activo) boton.setAttribute('aria-current', 'true');
+                else boton.removeAttribute('aria-current');
+            });
+            tarjetas.forEach(tarjeta => {
+                const activa = tarjeta.dataset.fase === String(numero);
+                tarjeta.classList.toggle('selected', activa);
+                tarjeta.setAttribute('aria-pressed', activa ? 'true' : 'false');
+            });
+        }
 
-</html>
+        function expandirFase(tarjeta) {
+            const numero = tarjeta.dataset.fase;
+            faseAbierta = numero;
+            seleccionarFase(numero);
+            tituloExpandido.textContent = tarjeta.dataset.titulo;
+            const iconoTarjeta = tarjeta.querySelector('.icono');
+            iconoExpandido.textContent = iconoTarjeta ? iconoTarjeta.textContent : '✦';
+            contenidoExpandido.replaceChildren();
+
+            if (tarjeta.dataset.tipo === 'pdf' && tarjeta.dataset.archivo) {
+                const visor = document.createElement('iframe');
+                visor.className = 'visor-pdf-expandido';
+                visor.src = tarjeta.dataset.archivo;
+                visor.title = 'Documento: ' + tarjeta.dataset.titulo;
+                contenidoExpandido.appendChild(visor);
+            } else {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'contenido-pendiente';
+                const ilustracion = document.createElement('div');
+                ilustracion.className = 'ilustracion';
+                ilustracion.setAttribute('aria-hidden', 'true');
+                ilustracion.textContent = iconoTarjeta ? iconoTarjeta.textContent : '✦';
+                const subtitulo = document.createElement('h3');
+                subtitulo.textContent = 'Espacio reservado para esta fase';
+                const texto = document.createElement('p');
+                texto.className = 'mb-0';
+                texto.textContent = tarjeta.dataset.contenido || 'Aquí podrás agregar tus archivos, imágenes y proyectos.';
+                placeholder.append(ilustracion, subtitulo, texto);
+                contenidoExpandido.appendChild(placeholder);
+            }
+
+            panelExpandido.classList.add('visible');
+            rejillaFases.classList.add('oculta');
+            panelExpandido.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function cerrarFase() {
+            faseAbierta = null;
+            panelExpandido.classList.remove('visible');
+            rejillaFases.classList.remove('oculta');
+            contenidoExpandido.replaceChildren();
+            tarjetas.forEach(item => item.classList.remove('selected'));
+        }
+
+        botonesMenu.forEach(boton => {
+            boton.addEventListener('click', () => {
+                const tarjeta = document.querySelector('.fase-card[data-fase="' + boton.dataset.fase + '"]');
+                if (tarjeta) expandirFase(tarjeta);
+            });
+        });
+        tarjetas.forEach(tarjeta => {
+            tarjeta.addEventListener('click', () => expandirFase(tarjeta));
+        });
+        document.getElementById('cerrarFase').addEventListener('click', cerrarFase);
+    </script>
