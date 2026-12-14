@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
@@ -6,98 +7,341 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <style>
-        :root {
-            --vinotinto: #581321;
-            --vinotinto-claro: #ffffff;
-            --fondo: #012358;
-        }
-/* TODOS LOS TEXTOS EN MAYUSCULAS */
-* {
-    text-transform: uppercase !important;
+
+    :root {
+      --vinotinto: #581321;
+      --vinotinto-claro: #ffffff;
+      --fondo: #012358;
+    }
+
+    * { box-sizing: border-box; text-transform: uppercase !important; }
+
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--fondo);
+      overflow-x: hidden;
+    }
+
+    .page-title {
+      color: #fff;
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      line-height: 1.2;
+      padding: 1rem .75rem !important;
+    }
+
+    .navbar {
+      width: 100%;
+      min-height: 68px;
+      padding: .65rem 1rem;
+    }
+    .navbar-brand {
+      margin-inline: auto;
+      font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    .menu-lateral {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .botonera {
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+    }
+    .botonera .btn {
+      min-width: 0;
+      background: var(--vinotinto);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: .35rem !important;
+      text-align: left;
+      padding: .65rem .8rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+    .botonera .btn:hover,
+    .botonera .btn:focus {
+      background: #fff;
+      color: var(--vinotinto);
+    }
+    .botonera .btn.active {
+      background: #a34b60;
+      color: #fff;
+      box-shadow: inset 4px 0 #f3c7d0;
+    }
+
+    .qr-panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: .5rem;
+      padding: .8rem;
+    }
+    .qr-placeholder {
+      aspect-ratio: 1 / 1;
+      min-width: 0;
+      border: 1px dashed #aaa;
+      border-radius: .35rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #777;
+      font-size: clamp(.55rem, .8vw, .72rem);
+      text-align: center;
+      padding: .2rem;
+      overflow-wrap: anywhere;
+    }
+    .qr-placeholder span { font-size: 1.5rem; line-height: 1.4; }
+
+    .contenido {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .fase-expandida {
+      display: none;
+      min-width: 0;
+      background: #fff;
+      border: 2px solid var(--vinotinto);
+      border-radius: .75rem;
+      padding: 1.25rem;
+      box-shadow: 0 5px 20px rgba(0,0,0,.07);
+    }
+    .fase-expandida.visible {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 65vh;
+      flex-direction: column;
+    }
+    .fase-expandida-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid #e5dddd;
+      padding-bottom: .8rem;
+      margin-bottom: 1rem;
+    }
+    .fase-titulo-grupo {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      min-width: 0;
+    }
+    .fase-icono-expandido {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      display: grid;
+      place-items: center;
+      border-radius: .65rem;
+      background: #f8ecef;
+      color: var(--vinotinto);
+      font-size: 1.8rem;
+    }
+    .fase-expandida-cabecera h2 {
+      color: var(--vinotinto);
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .contenido-expandido {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .rejilla-fases.oculta { display: none; }
+
+    .contenido-pendiente {
+      flex: 1;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      text-align: center;
+      color: #6c6465;
+      border: 1px dashed #d8cecf;
+      border-radius: .6rem;
+      background: #fcfafb;
+      padding: clamp(1rem, 4vw, 2rem);
+    }
+    .contenido-pendiente .ilustracion {
+      color: var(--vinotinto);
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1;
+    }
+    .contenido-pendiente h3 {
+      color: var(--vinotinto);
+      font-size: 1.2rem;
+      margin: 0;
+    }
+    .visor-pdf-expandido {
+      display: block;
+      width: 100%;
+      height: clamp(420px, 70vh, 900px);
+      min-height: 0;
+      flex: 1 1 auto;
+      border: 0;
+    }
+
+    .rejilla-fases {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .65rem;
+      align-content: start;
+    }
+    .rejilla-fases > div { min-width: 0; }
+    .fase-card {
+      width: 100%;
+      min-width: 0;
+      min-height: 76px;
+      border: 1px solid #d8cecf;
+      border-radius: .5rem;
+      background: #fff;
+      color: #292929;
+      padding: .55rem .7rem;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: .55rem;
+      text-align: left;
+      transition: border-color .18s, background .18s, box-shadow .18s;
+    }
+    .fase-card:hover {
+      border-color: var(--vinotinto);
+      background: #fff8fa;
+    }
+    .fase-card.selected {
+      border: 2px solid var(--vinotinto);
+      background: #f8ecef;
+      box-shadow: inset 3px 0 var(--vinotinto);
+    }
+    .fase-card .numero {
+      color: var(--vinotinto);
+      font-size: .7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .fase-card .icono { font-size: 1.25rem; color: var(--vinotinto); flex: 0 0 auto; }
+    .fase-card .nombre {
+      min-width: 0;
+      font-weight: 650;
+      text-align: left;
+      font-size: .82rem;
+      overflow-wrap: anywhere;
+    }
+    .fase-card .estado,
+    .fase-card.expanded-current { display: none; }
+
+    .btn-volver {
+      flex: 0 0 auto;
+      border: 1px solid var(--vinotinto);
+      color: var(--vinotinto);
+      background: white;
+      border-radius: .4rem;
+      padding: .4rem .75rem;
+      font-size: .82rem;
+    }
+    .btn-volver:hover { background: var(--vinotinto); color: white; }
+
+    footer {
+      min-height: 75px;
+      background: #e8e5e3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2rem;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    /* TABLET */
+    @media (max-width: 991.98px) {
+      .rejilla-fases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fase-expandida.visible { min-height: 60vh; }
+      .visor-pdf-expandido { height: 65vh; }
+      .botonera .btn { padding: .6rem .65rem; font-size: .9rem; }
+    }
+
+    /* CELULAR */
+    @media (max-width: 767.98px) {
+      .container-fluid { padding-inline: .75rem !important; }
+      .row.g-3 { --bs-gutter-y: .85rem; }
+      .menu-lateral { gap: .25rem; }
+      .botonera {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .4rem;
+      }
+      .botonera .btn {
+        min-height: 48px;
+        padding: .55rem .45rem;
+        text-align: center;
+        font-size: .76rem;
+      }
+      .botonera .btn.active { box-shadow: inset 0 3px #f3c7d0; }
+      .qr-panel { margin-top: .75rem !important; }
+      .rejilla-fases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+      .fase-card {
+        min-height: 68px;
+        padding: .5rem;
+        gap: .35rem;
+        flex-wrap: wrap;
+      }
+      .fase-card .numero { font-size: .62rem; }
+      .fase-card .icono { font-size: 1.1rem; }
+      .fase-card .nombre { width: 100%; font-size: .75rem; }
+      .fase-expandida { padding: .8rem; }
+      .fase-expandida.visible { min-height: 65vh; }
+      .fase-expandida-cabecera { align-items: flex-start; gap: .6rem; }
+      .fase-titulo-grupo { gap: .5rem; }
+      .fase-icono-expandido { width: 38px; height: 38px; flex-basis: 38px; font-size: 1.4rem; }
+      .btn-volver { max-width: 45%; white-space: normal; font-size: .7rem; padding: .4rem .5rem; }
+      .visor-pdf-expandido { height: 65vh; min-height: 420px; }
+    }
+
+    /* CELULARES MUY ESTRECHOS */
+    @media (max-width: 380px) {
+      .rejilla-fases { grid-template-columns: 1fr; }
+      .botonera { grid-template-columns: 1fr 1fr; }
+      .fase-card { min-height: 58px; }
+      .fase-card .nombre { width: auto; flex: 1 1 100%; }
+      .fase-expandida-cabecera { flex-direction: column; }
+      .btn-volver { max-width: 100%; align-self: flex-end; }
+    }
+.qr-placeholder {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    overflow: hidden;
+    padding: 0;
+    border: none;
+    border-radius: .35rem;
+    background: #fff;
 }
-        body { background: var(--fondo); }
-        .encabezado { min-height: 105px; display: flex; align-items: center; justify-content: center; }
-        .navbar { width: 100%; min-height: 75px; }
-        .navbar-brand { margin-inline: auto; font-size: 1.8rem; font-weight: 700; letter-spacing: .12em; }
-        .menu-lateral { background: transparent; display: flex; flex-direction: column; }
-        .botonera .btn {
-            background: var(--vinotinto);
-            color: #fff;
-            border: 1px solid rgba(255,255,255,.18);
-            text-align: left;
-            padding: .65rem .8rem;
-            white-space: normal;
-        }
-        .botonera .btn:hover, .botonera .btn:focus { background: var(--vinotinto-claro); color: #fff; }
-        .botonera .btn.active { background: #a34b60; color: #fff; box-shadow: inset 4px 0 #f3c7d0; }
-        .qr-panel { background: #fff; border: 1px solid #ddd; border-radius: .5rem; padding: .8rem; }
-        .qr-placeholder {
-            aspect-ratio: 1 / 1; border: 1px dashed #aaa; border-radius: .35rem;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            color: #777; font-size: .72rem; text-align: center; padding: .2rem;
-        }
-        .qr-placeholder span { font-size: 1.5rem; line-height: 1.4; }
-        .contenido { min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
-        /* La columna derecha toma la misma altura que el menú + el panel QR. */
-        .fase-expandida {
-            display: none;
-            background: #fff;
-            border: 2px solid var(--vinotinto);
-            border-radius: .75rem;
-            padding: 1.25rem;
-            min-height: 0;
-            box-shadow: 0 5px 20px rgba(0,0,0,.07);
-        }
-        .fase-expandida.visible { display: flex; flex: 1 1 auto; min-height: 0; height: 100%; flex-direction: column; }
-        .fase-expandida-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #e5dddd; padding-bottom: .8rem; margin-bottom: 1rem; }
-        .fase-titulo-grupo { display: flex; align-items: center; gap: .8rem; min-width: 0; }
-        .fase-icono-expandido { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: .65rem; background: #f8ecef; color: var(--vinotinto); font-size: 1.8rem; }
-        .fase-expandida-cabecera h2 { color: var(--vinotinto); font-size: 1.35rem; margin: 0; }
-        .contenido-expandido { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-        .rejilla-fases.oculta { display: none; }
-        .contenido-pendiente { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; color: #6c6465; border: 1px dashed #d8cecf; border-radius: .6rem; background: #fcfafb; padding: 2rem; }
-        .contenido-pendiente .ilustracion { color: var(--vinotinto); font-size: clamp(3rem, 8vw, 6rem); line-height: 1; }
-        .contenido-pendiente h3 { color: var(--vinotinto); font-size: 1.2rem; margin: 0; }
-        .visor-pdf-expandido { display: block; width: 100%; height: 100%; min-height: 0; flex: 1 1 auto; border: 0; }
-        .rejilla-fases {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: .65rem;
-            align-content: start;
-        }
-        .rejilla-fases > div { min-width: 0; }
-        .fase-card {
-            width: 100%; min-height: 76px; border: 1px solid #d8cecf;
-            border-radius: .5rem; background: #fff; color: #292929; padding: .55rem .7rem;
-            display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
-            gap: .55rem; text-align: left; transition: border-color .18s, background .18s, box-shadow .18s;
-        }
-        .fase-card:hover { border-color: var(--vinotinto-claro); background: #fff8fa; }
-        .fase-card.selected { border: 2px solid var(--vinotinto); background: #f8ecef; box-shadow: inset 3px 0 var(--vinotinto); }
-        .fase-card .numero { color: var(--vinotinto); font-size: .7rem; font-weight: 700; white-space: nowrap; }
-        .fase-card .icono { font-size: 1.25rem; color: var(--vinotinto); }
-        .fase-card .nombre { font-weight: 650; text-align: left; font-size: .82rem; }
-        .fase-card .estado { display: none; }
-        .fase-card.expanded-current { display: none; }
-        .btn-volver { border: 1px solid var(--vinotinto); color: var(--vinotinto); background: white; border-radius: .4rem; padding: .4rem .75rem; }
-        .btn-volver:hover { background: var(--vinotinto); color: white; }
-        footer { min-height: 75px; background: #e8e5e3; display: flex; align-items: center; justify-content: center; margin-top: 2rem; }
-        @media (max-width: 991.98px) {
-            .rejilla-fases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .fase-expandida.visible { min-height: 60vh; }
-            .visor-pdf-expandido { min-height: 50vh; }
-        }
-        @media (max-width: 767.98px) {
-            .rejilla-fases { grid-template-columns: 1fr; }
-            .fase-card { min-height: 58px; }
-            .botonera .btn { text-align: center; }
-            .visor-pdf-expandido { height: 65vh; min-height: 50vh; }
-            .fase-expandida { padding: .85rem; }
-        }
+
+.qr-placeholder img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
     </style>
 </head>
 <body>
-    <h1 class="text-center py-3 mb-0">Fases de Producción</h1>
+    <h1 class="page-title text-center py-3 mb-0">Fases de Producción</h1>
 
     <div class="container-fluid px-3 px-lg-4">
         <div class="row">
@@ -108,7 +352,7 @@
             </div>
         </div>
 
-        <div class="row g-3 align-items-stretch">
+        <div class="row g-3 align-items-start">
             <!-- COLUMNA IZQUIERDA: MENU Y REDES -->
             <aside class="col-12 col-md-4 menu-lateral">
                 <div class="btn-group-vertical w-100 botonera" role="group" aria-label="Navegación por fases">
@@ -129,10 +373,24 @@
                 <div class="qr-panel mt-3">
                     <h2 class="h6 text-center mb-3">Encuéntrame en redes</h2>
                     <div class="row row-cols-3 g-2">
-                        <div class="col"><div class="qr-placeholder"><span>▦</span>QR Instagram</div></div>
-                        <div class="col"><div class="qr-placeholder"><span>▦</span>QR Behance</div></div>
-                        <div class="col"><div class="qr-placeholder"><span>▦</span>QR LinkedIn</div></div>
-                    </div>
+    <div class="col">
+        <div class="qr-placeholder">
+            <img src="img/qr-instagram.png" alt="QR Instagram">
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="qr-placeholder">
+            <img src="images/behance.png" alt="QR Behance">
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="qr-placeholder">
+            <img src="images/linkedin.png" alt="QR LinkedIn">
+        </div>
+    </div>
+</div>
                     <p class="text-secondary small text-center mt-2 mb-0">Espacios reservados para tus códigos QR.</p>
                 </div>
             </aside>
@@ -150,7 +408,7 @@
                     <div class="contenido-expandido" id="contenidoExpandido"></div>
                 </section>
                 <div class="rejilla-fases" id="rejillaFases">
-                    <div><button class="fase-card selected" type="button" data-fase="1" data-titulo="Acerca de mí" data-tipo="texto" data-contenido="Soy diseñador gráfico en formación y dibujante técnico con experiencia en el desarrollo de piezas gráficas, sistemas visuales y planimetría. En L SIGN abordo el diseño como un proceso de construcción: desde el boceto inicial y el análisis geométrico hasta la aplicación en papelería, empaques, indumentaria y texturas de marca. Busco soluciones ordenadas, legibles y coherentes que funcionen tanto en formato digital como en producción física.><span class="numero">FASE 01</span><span class="icono">✦</span><span class="nombre">Acerca de mí</span><span class="estado">Presentación</span></button></div>
+                    <div><button class="fase-card selected" type="button" data-fase="1" data-titulo="Acerca de mí" data-tipo="texto" data-contenido="Soy diseñador gráfico en formación y dibujante técnico con experiencia en el desarrollo de piezas gráficas, sistemas visuales y planimetría. En L SIGN abordo el diseño como un proceso de construcción: desde el boceto inicial y el análisis geométrico hasta la aplicación en papelería, empaques, indumentaria y texturas de marca. Busco soluciones ordenadas, legibles y coherentes que funcionen tanto en formato digital como en producción física."><span class="numero">FASE 01</span><span class="icono">✦</span><span class="nombre">Acerca de mí</span><span class="estado">Presentación</span></button></div>
                     <div><button class="fase-card" type="button" data-fase="2" data-titulo="investigación" data-tipo="pdf" data-archivo="pdf/investigación.pdf"><span class="numero">FASE 02</span><span class="icono">▤</span><span class="nombre">Investigación</span><span class="estado">Abrir documento</span></button></div>
                     <div><button class="fase-card" type="button" data-fase="3" data-titulo="Brief" data-tipo="pdf" data-archivo="pdf/"><span class="numero">FASE 03</span><span class="icono">▤</span><span class="nombre">Brief</span><span class="estado">Abrir documento</span></button></div>
                     <div><button class="fase-card" type="button" data-fase="4" data-titulo="Creación de Concepto" data-tipo="pdf" data-archivo="pdf/boceto logo.pdf"><span class="numero">FASE 04</span><span class="icono">✎</span><span class="nombre">Creación de Concepto e Idea</span><span class="estado">Abrir documento</span></button></div>
