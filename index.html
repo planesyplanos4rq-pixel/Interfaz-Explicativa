@@ -182,6 +182,43 @@
       font-size: clamp(3rem, 8vw, 6rem);
       line-height: 1;
     }
+
+    /* PRESENTACIÓN: ACERCA DE MÍ */
+    .presentacion-perfil {
+      flex: 1 1 auto;
+      min-height: 360px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(220px, .85fr);
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+    .presentacion-descripcion {
+      display: flex;
+      align-items: center;
+      padding: clamp(1rem, 3vw, 2rem);
+      border: 1px solid #e5dddd;
+      border-radius: .6rem;
+      background: #fcfafb;
+      color: #51494a;
+      line-height: 1.8;
+      font-size: clamp(.9rem, 1.2vw, 1.05rem);
+    }
+    .presentacion-foto {
+      min-width: 0;
+      min-height: 300px;
+      overflow: hidden;
+      border-radius: .6rem;
+      border: 1px solid #e5dddd;
+      background: #f8ecef;
+    }
+    .presentacion-foto img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 300px;
+      object-fit: cover;
+      object-position: center;
+    }
     .contenido-pendiente h3 {
       color: var(--vinotinto);
       font-size: 1.2rem;
@@ -311,6 +348,10 @@
       .fase-icono-expandido { width: 38px; height: 38px; flex-basis: 38px; font-size: 1.4rem; }
       .btn-volver { max-width: 45%; white-space: normal; font-size: .7rem; padding: .4rem .5rem; }
       .visor-pdf-expandido { height: 65vh; min-height: 420px; }
+      .presentacion-perfil { grid-template-columns: 1fr; gap: .85rem; }
+      .presentacion-descripcion { order: 2; }
+      .presentacion-foto { order: 1; min-height: 280px; max-height: 420px; }
+      .presentacion-foto img { min-height: 280px; max-height: 420px; }
     }
 
     /* CELULARES MUY ESTRECHOS */
@@ -408,7 +449,7 @@
                     <div class="contenido-expandido" id="contenidoExpandido"></div>
                 </section>
                 <div class="rejilla-fases" id="rejillaFases">
-                    <div><button class="fase-card selected" type="button" data-fase="1" data-titulo="Acerca de mí" data-tipo="texto" data-contenido="Soy diseñador gráfico en formación y dibujante técnico con experiencia en el desarrollo de piezas gráficas, sistemas visuales y planimetría. En L SIGN abordo el diseño como un proceso de construcción: desde el boceto inicial y el análisis geométrico hasta la aplicación en papelería, empaques, indumentaria y texturas de marca. Busco soluciones ordenadas, legibles y coherentes que funcionen tanto en formato digital como en producción física."><span class="numero">FASE 01</span><span class="icono">✦</span><span class="nombre">Acerca de mí</span><span class="estado">Presentación</span></button></div>
+                    <div><button class="fase-card selected" type="button" data-fase="1" data-titulo="Acerca de mí" data-tipo="texto" data-contenido="Soy diseñadora gráfica en formación y dibujante técnico con experiencia en el desarrollo de piezas gráficas, sistemas visuales y planimetría. En L SIGN abordo el diseño como un proceso de construcción: desde el boceto inicial y el análisis geométrico hasta la aplicación en papelería, empaques, indumentaria y texturas de marca. Busco soluciones ordenadas, legibles y coherentes que funcionen tanto en formato digital como en producción física."><span class="numero">FASE 01</span><span class="icono">✦</span><span class="nombre">Acerca de mí</span><span class="estado">Presentación</span></button></div>
                     <div><button class="fase-card" type="button" data-fase="2" data-titulo="investigación" data-tipo="pdf" data-archivo="pdf/investigación.pdf"><span class="numero">FASE 02</span><span class="icono">▤</span><span class="nombre">Investigación</span><span class="estado">Abrir documento</span></button></div>
                     <div><button class="fase-card" type="button" data-fase="3" data-titulo="Brief" data-tipo="pdf" data-archivo="pdf/brief.pdf"><span class="numero">FASE 03</span><span class="icono">▤</span><span class="nombre">Brief</span><span class="estado">Abrir documento</span></button></div>
                     <div><button class="fase-card" type="button" data-fase="4" data-titulo="Creación de Concepto" data-tipo="pdf" data-archivo="pdf/boceto logo.pdf"><span class="numero">FASE 04</span><span class="icono">✎</span><span class="nombre">Creación de Concepto e Idea</span><span class="estado">Abrir documento</span></button></div>
@@ -454,7 +495,7 @@
             });
         }
 
-        function expandirFase(tarjeta) {
+        function expandirFase(tarjeta, desplazar = true) {
             const numero = tarjeta.dataset.fase;
             faseAbierta = numero;
             seleccionarFase(numero);
@@ -469,6 +510,29 @@
                 visor.src = tarjeta.dataset.archivo;
                 visor.title = 'Documento: ' + tarjeta.dataset.titulo;
                 contenidoExpandido.appendChild(visor);
+            } else if (numero === '1') {
+                const perfil = document.createElement('div');
+                perfil.className = 'presentacion-perfil';
+
+                const descripcion = document.createElement('div');
+                descripcion.className = 'presentacion-descripcion';
+                const texto = document.createElement('p');
+                texto.className = 'mb-0';
+                texto.textContent = tarjeta.dataset.contenido || '';
+                descripcion.appendChild(texto);
+
+                const foto = document.createElement('div');
+                foto.className = 'presentacion-foto';
+                const imagen = document.createElement('img');
+                imagen.src = 'images/yo.png';
+                imagen.alt = 'Fotografía de presentación personal';
+                imagen.onerror = () => {
+                    foto.innerHTML = '<div class="contenido-pendiente"><div class="ilustracion" aria-hidden="true">✦</div><h3>AGREGA TU FOTOGRAFÍA</h3><p class="mb-0">GUARDA TU FOTO EN LA CARPETA IMAGES CON EL NOMBRE <strong>MI-FOTO.JPG</strong>.</p></div>';
+                };
+                foto.appendChild(imagen);
+
+                perfil.append(descripcion, foto);
+                contenidoExpandido.appendChild(perfil);
             } else {
                 const placeholder = document.createElement('div');
                 placeholder.className = 'contenido-pendiente';
@@ -487,7 +551,7 @@
 
             panelExpandido.classList.add('visible');
             rejillaFases.classList.add('oculta');
-            panelExpandido.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (desplazar) panelExpandido.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function cerrarFase() {
@@ -508,6 +572,10 @@
             tarjeta.addEventListener('click', () => expandirFase(tarjeta));
         });
         document.getElementById('cerrarFase').addEventListener('click', cerrarFase);
+
+        // Al cargar la página, mostrar automáticamente la presentación personal.
+        const faseInicial = document.querySelector('.fase-card[data-fase="1"]');
+        if (faseInicial) expandirFase(faseInicial, false);
     </script>
 </body>
 </html>
